@@ -10,7 +10,7 @@ import { Text, useLook } from './texto'
 
 export function Frame({ children, footer, helpTopic, voice, onBack, onHome, mode = 'back', dirty = false, scroll = true, dismissKeyboardOnTouch = false }) {
   const styles = useScreenStyles()
-  const { pad, wide } = usePhone()
+  const { pad, wide, short } = usePhone()
   const { spacing } = useLook()
   const air = spacing > 1 ? 12 : 0
   const { goHome, clearSale } = useApp()
@@ -31,7 +31,7 @@ export function Frame({ children, footer, helpTopic, voice, onBack, onHome, mode
       {scroll ? (
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={[styles.scroll, { paddingHorizontal: pad, paddingTop: 8 + air, paddingBottom: (wide ? 28 : 12) + air }]}
+          contentContainerStyle={[styles.scroll, { paddingHorizontal: pad, paddingTop: (short ? 4 : 8) + air, paddingBottom: (wide ? 28 : short ? 8 : 12) + air }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={wide}
         >

@@ -57,6 +57,7 @@ import {
   MethodOption,
   Keypad,
   MicMark,
+  FrontPlane,
   ModalCard,
   MoneyBig,
   Note,
@@ -283,7 +284,7 @@ export function SaleAmount() {
   const total = hearing && speechView
     ? calcTotal(speechView.base, '') + sumCents(spokenNow)
     : sumCents(lines)
-  const shown = hearing && speechView ? total : typed ? entry : 0
+  const shown = hearing && speechView ? total : typed ? entry : total
   const parts = hearing && speechView
     ? [...speechView.base, ...spokenNow]
     : [...lines, ...(entry > 0 ? [entry] : [])]
@@ -445,6 +446,7 @@ export function SalePay() {
   const user = sessionUser(state)
   const people = state.sessionUserId ? debtors(state) : []
   const canSave = sale.cents > 0 && sale.method && (sale.method !== 'fiado' || sale.clientName.trim())
+  const [front, setFront] = useState(false)
 
   function save() {
     const result = addSale(state, { ...sale, products: [] })
@@ -465,7 +467,7 @@ export function SalePay() {
         onBack={() => pop()}
         dirty={sale.cents > 0}
         helpTopic="salePay"
-        footer={<Button label={buttonLabel} variant={buttonVariant} disabled={!canSave} onPress={save} />}
+        footer={<Button label={buttonLabel} variant={buttonVariant} disabled={!canSave} onPress={() => setFront(true)} />}
       >
         <Step>Paso 2 de 2</Step>
         <View style={[styles.totalCard, styles.totalCompact, { backgroundColor: methodSurface(method, dark) }]}>
@@ -535,6 +537,18 @@ export function SalePay() {
           </View>
         ) : null}
       </Frame>
+      {front ? (
+        <FrontPlane
+          cents={sale.cents}
+          title="¿Este es el total?"
+          detail={sale.method === 'fiado' ? `Fiado a ${sale.clientName.trim()}` : methods[sale.method].label}
+          confirmLabel={sale.method === 'fiado' ? 'Confirmar fiado' : 'Confirmar venta'}
+          variant={buttonVariant}
+          ink={methods[sale.method].color}
+          onBack={() => setFront(false)}
+          onConfirm={save}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   )
 }

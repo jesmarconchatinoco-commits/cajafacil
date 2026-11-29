@@ -448,7 +448,7 @@ export function updateAccount(state, input) {
   const next = clone(state)
   const user = next.users.find((item) => item.id === next.sessionUserId)
   if (!user) return { ok: false, error: 'Entra a tu cuenta para configurar.', state }
-  const avatars = ['woman', 'rosa', 'abuela', 'man', 'abuelo', 'carlos']
+  const avatars = ['woman', 'rosa', 'abuela', 'lucia', 'carmen', 'elena', 'man', 'abuelo', 'carlos', 'miguel', 'jose', 'pedro']
   if (avatars.includes(input.avatar)) user.avatar = input.avatar
   if (typeof input.usePhoto === 'boolean') user.usePhoto = input.usePhoto
   const yape = phoneDigits(input.yapePhone)

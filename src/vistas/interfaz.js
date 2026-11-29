@@ -1,16 +1,18 @@
 // Botones, teclado y barra. La vista usa estos componentes; los estilos están en estilos/componentes.js.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, Easing, Image, Keyboard, Pressable, Text as Glyph, TextInput, View } from 'react-native'
+import { Animated, Easing, Image, Keyboard, Platform, Pressable, Text as Glyph, TextInput, View } from 'react-native'
 import { colors, methodSurface, voiceText } from '../estilos/tema'
 import { useUiStyles } from '../estilos/componentes'
 import { useScreenStyles } from '../estilos/pantallas'
 import { canListen, spokenName, startListening } from '../js/escucha'
 import { formatMoney, formatPhone } from '../js/logica.mjs'
-import { spokenDigits } from '../js/montos.mjs'
+import { spokenDigits, spokenMoney } from '../js/montos.mjs'
 import { speakAloud, stopAloud } from '../js/voz'
 import { useApp } from '../js/estado'
 import { Text, toneColor, useLook } from './texto'
 import { usePhone } from '../js/telefono'
+
+const nativeMotion = Platform.OS !== 'web'
 
 export const SALE_LEAVE_TITLE = '¿Seguro que quieres salir de la venta?'
 export const SALE_LEAVE_BODY = 'Vas a salir de la venta y no se registrará. Perderás los montos que ingresaste.'
@@ -53,35 +55,75 @@ export function Logo({ size = 72 }) {
 }
 
 const AVATAR_LOOKS = {
-  woman: { hair: '#6B3E2E', style: 'long', shirt: '#188145', bg: '#E3F6EA', skin: '#F3C7A1' },
-  rosa: { hair: '#C47A4A', style: 'bob', shirt: '#C45C7A', bg: '#FDE8EF', skin: '#F8D7B5' },
-  abuela: { hair: '#E6E6E6', style: 'bun', shirt: '#B15509', bg: '#FFF3D6', skin: '#E8C4A4' },
-  man: { hair: '#3E2C22', style: 'short', shirt: '#1E4CD5', bg: '#E7EEFF', skin: '#E0B08A' },
-  abuelo: { hair: '#D5D5D5', style: 'short', shirt: '#8A4E08', bg: '#FFF3D6', skin: '#D7A87A', glasses: true },
+  woman: { hair: '#5C3317', style: 'long', shirt: '#188145', bg: '#E3F6EA', skin: '#F6C99A', earrings: true },
+  rosa: { hair: '#D4652F', style: 'bob', shirt: '#C45C7A', bg: '#FDE8EF', skin: '#F8D0B0', earrings: true, clip: '#E23B6A' },
+  abuela: { hair: '#F2F2F2', style: 'bun', shirt: '#B15509', bg: '#FFF3D6', skin: '#E8C4A4', glasses: true },
+  man: { hair: '#3E2C22', style: 'short', shirt: '#1E4CD5', bg: '#E7EEFF', skin: '#E8B98A' },
+  abuelo: { hair: '#EEEEEE', style: 'short', shirt: '#8A4E08', bg: '#FFF3D6', skin: '#D7A87A', glasses: true, mustache: true },
   carlos: { hair: '#1A1A1A', style: 'short', shirt: '#0F4D28', bg: '#E3F6EA', skin: '#8D5524', beard: true },
+  lucia: { hair: '#2A160C', style: 'curly', shirt: '#6D27DA', bg: '#F0E8FF', skin: '#C68642', earrings: true },
+  carmen: { hair: '#1A1A1A', style: 'ponytail', shirt: '#00A884', bg: '#E5F8F3', skin: '#F3C7A1', earrings: true },
+  elena: { hair: '#4A3428', style: 'short', shirt: '#1E4CD5', bg: '#E7EEFF', skin: '#E8B98A', glasses: true, earrings: true },
+  miguel: { hair: '#C4A574', style: 'bald', shirt: '#2C2E2D', bg: '#EEEDE8', skin: '#E8C4A4' },
+  jose: { hair: '#3B2414', style: 'curly', shirt: '#B15509', bg: '#FFF3D6', skin: '#A86B3C' },
+  pedro: { hair: '#1A1A1A', style: 'cap', hat: '#188145', shirt: '#1E4CD5', bg: '#E7EEFF', skin: '#F6C99A' },
 }
 
 export const avatarGroups = [
   {
     title: 'Mujeres',
     options: [
-      { id: 'woman', label: 'Mujer' },
-      { id: 'rosa', label: 'Mujer' },
-      { id: 'abuela', label: 'Mujer' },
+      { id: 'woman', label: 'Ana' },
+      { id: 'rosa', label: 'Rosa' },
+      { id: 'abuela', label: 'Abuela' },
+      { id: 'lucia', label: 'Lucía' },
+      { id: 'carmen', label: 'Carmen' },
+      { id: 'elena', label: 'Elena' },
     ],
   },
   {
     title: 'Hombres',
     options: [
-      { id: 'man', label: 'Hombre' },
-      { id: 'abuelo', label: 'Hombre' },
-      { id: 'carlos', label: 'Hombre' },
+      { id: 'man', label: 'Luis' },
+      { id: 'abuelo', label: 'Abuelo' },
+      { id: 'carlos', label: 'Carlos' },
+      { id: 'miguel', label: 'Miguel' },
+      { id: 'jose', label: 'José' },
+      { id: 'pedro', label: 'Pedro' },
     ],
   },
 ]
 
-export function Avatar({ kind = 'woman', name = '', usePhoto = true, size = 48 }) {
+export function Avatar({ kind = 'woman', name = '', usePhoto = true, size = 48, alive = false }) {
   const { dark } = useLook()
+  const blink = useRef(new Animated.Value(1)).current
+  const wave = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    if (!alive) {
+      blink.setValue(1)
+      wave.setValue(0)
+      return undefined
+    }
+    const eyes = Animated.loop(
+      Animated.sequence([
+        Animated.delay(1600),
+        Animated.timing(blink, { toValue: 0.08, duration: 80, useNativeDriver: nativeMotion }),
+        Animated.timing(blink, { toValue: 1, duration: 120, useNativeDriver: nativeMotion }),
+      ]),
+    )
+    const hand = Animated.loop(
+      Animated.sequence([
+        Animated.timing(wave, { toValue: 1, duration: 420, easing: Easing.inOut(Easing.ease), useNativeDriver: nativeMotion }),
+        Animated.timing(wave, { toValue: 0, duration: 420, easing: Easing.inOut(Easing.ease), useNativeDriver: nativeMotion }),
+      ]),
+    )
+    eyes.start()
+    hand.start()
+    return () => {
+      eyes.stop()
+      hand.stop()
+    }
+  }, [alive, blink, wave])
   if (!usePhoto) {
     return (
       <View
@@ -106,8 +148,12 @@ export function Avatar({ kind = 'woman', name = '', usePhoto = true, size = 48 }
   const long = look.style === 'long'
   const bob = look.style === 'bob'
   const bun = look.style === 'bun'
-  const short = look.style === 'short'
-  const line = Math.max(1.5, s * 0.028)
+  const curly = look.style === 'curly'
+  const pony = look.style === 'ponytail'
+  const bald = look.style === 'bald'
+  const cap = look.style === 'cap'
+  const line = Math.max(2, s * 0.035)
+  const waveTurn = wave.interpolate({ inputRange: [0, 1], outputRange: ['-18deg', '28deg'] })
   return (
     <View
       style={{
@@ -122,9 +168,9 @@ export function Avatar({ kind = 'woman', name = '', usePhoto = true, size = 48 }
       <View
         style={{
           position: 'absolute',
-          bottom: -s * 0.06,
-          width: s * 0.98,
-          height: s * 0.4,
+          bottom: -s * 0.02,
+          width: s,
+          height: s * 0.38,
           backgroundColor: look.shirt,
           borderTopLeftRadius: s * 0.5,
           borderTopRightRadius: s * 0.5,
@@ -133,101 +179,196 @@ export function Avatar({ kind = 'woman', name = '', usePhoto = true, size = 48 }
       <View
         style={{
           position: 'absolute',
-          bottom: s * 0.26,
-          width: s * 0.16,
-          height: s * 0.14,
+          bottom: s * 0.28,
+          width: s * 0.14,
+          height: s * 0.12,
           borderRadius: s,
           backgroundColor: look.skin,
         }}
       />
-      <View
-        style={{
-          position: 'absolute',
-          top: s * (bun ? 0.16 : 0.1),
-          width: s * (long || bob ? 0.62 : 0.48),
-          height: s * (long ? 0.66 : bob ? 0.52 : 0.34),
-          borderRadius: s,
-          backgroundColor: look.hair,
-        }}
-      />
-      {bun ? (
+      {!bald && !cap ? (
         <View
           style={{
             position: 'absolute',
-            top: s * 0.03,
-            width: s * 0.24,
-            height: s * 0.24,
+            top: bun ? s * 0.18 : curly ? s * 0.04 : s * 0.08,
+            width: s * (curly ? 0.86 : long ? 0.78 : bob || pony ? 0.72 : 0.52),
+            height: s * (curly ? 0.58 : long ? 0.8 : bob || pony ? 0.62 : 0.32),
             borderRadius: s,
             backgroundColor: look.hair,
           }}
         />
       ) : null}
+      {pony ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: s * 0.36,
+            right: s * 0.08,
+            width: s * 0.14,
+            height: s * 0.34,
+            borderRadius: s,
+            backgroundColor: look.hair,
+          }}
+        />
+      ) : null}
+      {bald ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: s * 0.16,
+            width: s * 0.34,
+            height: s * 0.08,
+            borderBottomLeftRadius: s,
+            borderBottomRightRadius: s,
+            backgroundColor: look.hair,
+          }}
+        />
+      ) : null}
+      {bun ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: s * 0.02,
+            width: s * 0.28,
+            height: s * 0.22,
+            borderRadius: s,
+            backgroundColor: look.hair,
+            borderWidth: line,
+            borderColor: '#FFFFFF',
+          }}
+        />
+      ) : null}
+      {look.clip ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: s * 0.14,
+            right: s * 0.2,
+            width: s * 0.1,
+            height: s * 0.1,
+            borderRadius: s,
+            backgroundColor: look.clip,
+            borderWidth: 1,
+            borderColor: '#FFFFFF',
+          }}
+        />
+      ) : null}
       <View
         style={{
           position: 'absolute',
-          top: s * 0.2,
-          width: s * 0.42,
-          height: s * 0.44,
+          top: s * 0.22,
+          width: s * 0.46,
+          height: s * 0.48,
           borderRadius: s,
           backgroundColor: look.skin,
           alignItems: 'center',
         }}
       >
-        <View
-          style={{
-            position: 'absolute',
-            top: short ? s * 0.01 : -s * 0.01,
-            width: s * (short ? 0.34 : 0.42),
-            height: s * (short ? 0.08 : 0.15),
-            borderBottomLeftRadius: s,
-            borderBottomRightRadius: s,
-            backgroundColor: look.hair,
-          }}
-        />
-        <View style={{ flexDirection: 'row', gap: s * 0.1, marginTop: s * 0.15 }}>
-          <View style={{ width: s * 0.05, height: s * 0.055, borderRadius: s, backgroundColor: '#3A2A22' }} />
-          <View style={{ width: s * 0.05, height: s * 0.055, borderRadius: s, backgroundColor: '#3A2A22' }} />
+        {!bald && !cap ? (
+          <View
+            style={{
+              position: 'absolute',
+              top: -s * 0.02,
+              width: s * (look.style === 'short' ? 0.36 : 0.46),
+              height: s * (look.style === 'short' ? 0.1 : curly ? 0.12 : 0.16),
+              borderBottomLeftRadius: s,
+              borderBottomRightRadius: s,
+              backgroundColor: look.hair,
+            }}
+          />
+        ) : null}
+        <View style={{ flexDirection: 'row', gap: s * 0.1, marginTop: s * 0.16 }}>
+          <View style={{ width: s * 0.07, height: s * 0.025, borderRadius: s, backgroundColor: '#5A4034' }} />
+          <View style={{ width: s * 0.07, height: s * 0.025, borderRadius: s, backgroundColor: '#5A4034' }} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: s * 0.08, marginTop: s * 0.02 }}>
+          <Animated.View style={{ width: s * 0.07, height: s * 0.075, borderRadius: s, backgroundColor: '#2A211C', alignItems: 'center', transform: [{ scaleY: blink }] }}>
+            <View style={{ width: s * 0.025, height: s * 0.025, borderRadius: s, backgroundColor: '#FFFFFF', marginTop: s * 0.012 }} />
+          </Animated.View>
+          <Animated.View style={{ width: s * 0.07, height: s * 0.075, borderRadius: s, backgroundColor: '#2A211C', alignItems: 'center', transform: [{ scaleY: blink }] }}>
+            <View style={{ width: s * 0.025, height: s * 0.025, borderRadius: s, backgroundColor: '#FFFFFF', marginTop: s * 0.012 }} />
+          </Animated.View>
         </View>
         <View
           style={{
-            marginTop: s * 0.035,
-            width: s * 0.14,
+            marginTop: s * 0.03,
+            width: s * 0.16,
             height: s * 0.07,
             borderBottomWidth: line,
-            borderBottomColor: '#C26B62',
+            borderBottomColor: '#C45B58',
             borderBottomLeftRadius: s,
             borderBottomRightRadius: s,
           }}
         />
-        <View style={{ position: 'absolute', left: s * 0.035, top: s * 0.2, width: s * 0.07, height: s * 0.04, borderRadius: s, backgroundColor: 'rgba(226, 130, 120, 0.4)' }} />
-        <View style={{ position: 'absolute', right: s * 0.035, top: s * 0.2, width: s * 0.07, height: s * 0.04, borderRadius: s, backgroundColor: 'rgba(226, 130, 120, 0.4)' }} />
+        <View style={{ position: 'absolute', left: s * 0.02, top: s * 0.22, width: s * 0.08, height: s * 0.045, borderRadius: s, backgroundColor: 'rgba(226, 120, 110, 0.45)' }} />
+        <View style={{ position: 'absolute', right: s * 0.02, top: s * 0.22, width: s * 0.08, height: s * 0.045, borderRadius: s, backgroundColor: 'rgba(226, 120, 110, 0.45)' }} />
       </View>
+      {look.earrings ? (
+        <>
+          <View style={{ position: 'absolute', left: s * 0.2, top: s * 0.46, width: s * 0.07, height: s * 0.07, borderRadius: s, backgroundColor: '#F0C14A', borderWidth: 1, borderColor: '#FFFFFF' }} />
+          <View style={{ position: 'absolute', right: s * 0.2, top: s * 0.46, width: s * 0.07, height: s * 0.07, borderRadius: s, backgroundColor: '#F0C14A', borderWidth: 1, borderColor: '#FFFFFF' }} />
+        </>
+      ) : null}
       {look.glasses ? (
-        <View
-          style={{
-            position: 'absolute',
-            top: s * 0.33,
-            width: s * 0.44,
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: s * 0.012,
-          }}
-        >
-          <View style={{ width: s * 0.16, height: s * 0.13, borderRadius: s, borderWidth: line, borderColor: '#3A2A22', backgroundColor: 'rgba(255,255,255,0.28)' }} />
-          <View style={{ width: s * 0.16, height: s * 0.13, borderRadius: s, borderWidth: line, borderColor: '#3A2A22', backgroundColor: 'rgba(255,255,255,0.28)' }} />
+        <View style={{ position: 'absolute', top: s * 0.36, width: s * 0.5, flexDirection: 'row', justifyContent: 'center', gap: s * 0.01 }}>
+          <View style={{ width: s * 0.18, height: s * 0.14, borderRadius: s * 0.2, borderWidth: line, borderColor: '#3A2A22', backgroundColor: 'rgba(255,255,255,0.35)' }} />
+          <View style={{ width: s * 0.18, height: s * 0.14, borderRadius: s * 0.2, borderWidth: line, borderColor: '#3A2A22', backgroundColor: 'rgba(255,255,255,0.35)' }} />
         </View>
+      ) : null}
+      {look.mustache ? (
+        <View style={{ position: 'absolute', top: s * 0.5, width: s * 0.2, height: s * 0.045, borderRadius: s, backgroundColor: look.hair }} />
+      ) : null}
+      {cap ? (
+        <>
+          <View
+            style={{
+              position: 'absolute',
+              top: s * 0.05,
+              width: s * 0.56,
+              height: s * 0.22,
+              borderTopLeftRadius: s,
+              borderTopRightRadius: s,
+              backgroundColor: look.hat,
+            }}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              top: s * 0.22,
+              width: s * 0.74,
+              height: s * 0.07,
+              borderRadius: s,
+              backgroundColor: look.hat,
+            }}
+          />
+        </>
       ) : null}
       {look.beard ? (
         <View
           style={{
             position: 'absolute',
-            top: s * 0.5,
-            width: s * 0.28,
+            top: s * 0.52,
+            width: s * 0.32,
             height: s * 0.16,
             borderBottomLeftRadius: s,
             borderBottomRightRadius: s,
             backgroundColor: look.hair,
+          }}
+        />
+      ) : null}
+      {alive ? (
+        <Animated.View
+          style={{
+            position: 'absolute',
+            right: s * 0.08,
+            bottom: s * 0.08,
+            width: s * 0.16,
+            height: s * 0.16,
+            borderRadius: s,
+            backgroundColor: look.skin,
+            borderWidth: 2,
+            borderColor: '#FFFFFF',
+            transform: [{ rotate: waveTurn }],
           }}
         />
       ) : null}
@@ -247,8 +388,8 @@ function AvatarChoice({ option, selected, onPress }) {
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(motion, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(motion, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(motion, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: nativeMotion }),
+        Animated.timing(motion, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: nativeMotion }),
       ]),
     )
     loop.start()
@@ -261,13 +402,14 @@ function AvatarChoice({ option, selected, onPress }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={option.label}
+      accessibilityLabel={selected ? 'Imagen elegida' : 'Elegir esta imagen'}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => [
         styles.avatarCard,
         selected && styles.avatarSelected,
-        pressed && { opacity: 0.86 },
+        selected && { borderWidth: 3 },
+        pressed && { transform: [{ scale: 0.96 }] },
       ]}
     >
       {selected ? (
@@ -276,7 +418,7 @@ function AvatarChoice({ option, selected, onPress }) {
         </View>
       ) : null}
       <Animated.View style={{ transform: [{ translateY: lift }, { scale }] }}>
-        <Avatar kind={option.id} size={narrow ? 52 : 64} />
+        <Avatar kind={option.id} size={narrow ? 58 : 68} alive={selected} />
       </Animated.View>
     </Pressable>
   )
@@ -289,6 +431,9 @@ export function AvatarPicker({ value, onChange, limitToCurrentGroup = false }) {
     : avatarGroups
   return (
     <View style={{ gap: 14 }}>
+      {limitToCurrentGroup ? null : (
+        <Text style={styles.toggleSub}>Desliza para ver las seis mujeres y los seis hombres.</Text>
+      )}
       {groups.map((group) => (
         <View key={group.title} style={{ gap: 8 }}>
           <Text style={styles.toggleTitle}>{group.title}</Text>
@@ -481,32 +626,35 @@ export function MicMark({ size = 28, color = '#FFFFFF' }) {
 }
 
 function EarMark({ color, size = 16 }) {
-  const stroke = Math.max(1.5, Math.round(size * 0.12))
+  const wave = Math.max(2, Math.round(size * 0.12))
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, flexDirection: 'row', alignItems: 'center' }}>
+      <View style={{ width: size * 0.22, height: size * 0.28, backgroundColor: color }} />
       <View
         style={{
-          width: size * 0.62,
-          height: size * 0.84,
-          borderWidth: stroke,
-          borderColor: color,
-          borderRadius: size * 0.4,
-          alignItems: 'center',
-          justifyContent: 'center',
+          width: 0,
+          height: 0,
+          marginLeft: -1,
+          borderTopWidth: size * 0.26,
+          borderBottomWidth: size * 0.26,
+          borderLeftWidth: size * 0.24,
+          borderTopColor: 'transparent',
+          borderBottomColor: 'transparent',
+          borderLeftColor: color,
         }}
-      >
-        <View
-          style={{
-            width: size * 0.28,
-            height: size * 0.4,
-            borderWidth: Math.max(1, stroke - 0.5),
-            borderRightWidth: 0,
-            borderColor: color,
-            borderTopLeftRadius: size * 0.22,
-            borderBottomLeftRadius: size * 0.22,
-          }}
-        />
-      </View>
+      />
+      <View
+        style={{
+          marginLeft: 1,
+          width: size * 0.22,
+          height: size * 0.46,
+          borderWidth: wave,
+          borderLeftWidth: 0,
+          borderColor: color,
+          borderTopRightRadius: size,
+          borderBottomRightRadius: size,
+        }}
+      />
     </View>
   )
 }
@@ -532,8 +680,8 @@ function VoiceButton({ text }) {
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, { toValue: 1.04, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1.04, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: nativeMotion }),
+        Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: nativeMotion }),
       ]),
     )
     loop.start()
@@ -666,17 +814,21 @@ export function TopBar({ mode = 'back', onBack, helpTopic, voice }) {
             >
               <View
                 style={{
-                  width: 60,
-                  height: 60,
-                  borderRadius: 30,
+                  minWidth: 64,
+                  minHeight: 64,
+                  borderRadius: 18,
                   borderWidth: 3,
                   borderColor: '#111111',
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: '#FFE7A3',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  paddingHorizontal: 8,
                 }}
               >
                 <MenuMark open={open} />
+                <Text style={{ color: '#111111', fontSize: 12, fontWeight: '800', marginTop: 3 }}>
+                  {open ? 'Cerrar' : 'Menú'}
+                </Text>
               </View>
             </Pressable>
           ) : null}
@@ -726,51 +878,87 @@ export function TopBar({ mode = 'back', onBack, helpTopic, voice }) {
   )
 }
 
-function DockBars({ color }) {
+function IconTile({ bg, size = 40, children }) {
   return (
-    <View style={{ width: 22, height: 22, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 3 }}>
-      <View style={{ width: 5, height: 8, borderRadius: 1, backgroundColor: color }} />
-      <View style={{ width: 5, height: 14, borderRadius: 1, backgroundColor: color }} />
-      <View style={{ width: 5, height: 20, borderRadius: 1, backgroundColor: color }} />
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 14,
+        backgroundColor: bg,
+        borderWidth: 2,
+        borderColor: '#FFFFFF',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {children}
     </View>
   )
 }
 
-function DockList({ color }) {
+function HouseFace() {
   return (
-    <View style={{ width: 18, height: 22, borderWidth: 2.5, borderColor: color, borderRadius: 3, justifyContent: 'center', gap: 3, paddingHorizontal: 3 }}>
-      <View style={{ height: 2, backgroundColor: color }} />
-      <View style={{ height: 2, backgroundColor: color }} />
-      <View style={{ height: 2, width: '70%', backgroundColor: color }} />
-    </View>
-  )
-}
-
-function DockUser({ color }) {
-  return (
-    <View style={{ width: 24, height: 22, alignItems: 'center', justifyContent: 'flex-end' }}>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color, marginBottom: 2 }} />
-      <View style={{ width: 16, height: 8, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: color }} />
-    </View>
-  )
-}
-
-function DockHouse({ color }) {
-  return (
-    <View style={{ width: 24, height: 22, alignItems: 'center', justifyContent: 'flex-end' }}>
+    <View style={{ width: 26, height: 22, alignItems: 'center' }}>
       <View
         style={{
           width: 0,
           height: 0,
-          borderLeftWidth: 10,
-          borderRightWidth: 10,
-          borderBottomWidth: 8,
+          borderLeftWidth: 13,
+          borderRightWidth: 13,
+          borderBottomWidth: 9,
           borderLeftColor: 'transparent',
           borderRightColor: 'transparent',
-          borderBottomColor: color,
+          borderBottomColor: '#FFFFFF',
         }}
       />
-      <View style={{ width: 14, height: 9, backgroundColor: color, marginTop: -1 }} />
+      <View style={{ width: 16, height: 11, backgroundColor: '#FFFFFF', marginTop: -1, alignItems: 'center', justifyContent: 'flex-end' }}>
+        <View style={{ width: 6, height: 7, borderTopLeftRadius: 2, borderTopRightRadius: 2, backgroundColor: '#0F4D28' }} />
+      </View>
+    </View>
+  )
+}
+
+function CoinFace() {
+  return (
+    <View
+      style={{
+        width: 26,
+        height: 26,
+        borderRadius: 13,
+        backgroundColor: '#F6C445',
+        borderWidth: 2,
+        borderColor: '#FFF6D0',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Glyph style={{ color: '#6B3E00', fontSize: 11, fontWeight: '900', lineHeight: 13 }}>S/</Glyph>
+    </View>
+  )
+}
+
+function DebtFace() {
+  return (
+    <View style={{ width: 28, height: 22 }}>
+      <View style={{ position: 'absolute', left: 0, top: 2, width: 16, height: 18, borderRadius: 3, backgroundColor: '#FFFFFF', paddingHorizontal: 2, paddingVertical: 3, justifyContent: 'space-between' }}>
+        <View style={{ height: 2, borderRadius: 1, backgroundColor: '#B15509' }} />
+        <View style={{ height: 2, width: '70%', borderRadius: 1, backgroundColor: '#B15509' }} />
+        <View style={{ height: 2, width: '85%', borderRadius: 1, backgroundColor: '#B15509' }} />
+      </View>
+      <View style={{ position: 'absolute', right: 0, top: 0, alignItems: 'center' }}>
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' }} />
+        <View style={{ width: 12, height: 6, marginTop: 1, borderTopLeftRadius: 6, borderTopRightRadius: 6, backgroundColor: '#FFFFFF' }} />
+      </View>
+    </View>
+  )
+}
+
+function MeFace() {
+  return (
+    <View style={{ alignItems: 'center' }}>
+      <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: '#FFFFFF' }} />
+      <View style={{ width: 20, height: 9, marginTop: 2, borderTopLeftRadius: 10, borderTopRightRadius: 10, backgroundColor: '#FFFFFF' }} />
     </View>
   )
 }
@@ -825,13 +1013,14 @@ export function Dock() {
       <View style={styles.dock}>
         {tabs.map((tab) => {
           const on = selected(tab.id)
-          const color = on ? toneColor(colors.green, dark) : dark ? '#FFFFFF' : contrast ? '#111111' : '#1B1B1B'
-          const mark = {
-            home: <DockHouse color={color} />,
-            balance: <DockBars color={color} />,
-            fiados: <DockList color={color} />,
-            account: <DockUser color={color} />,
-          }[tab.id]
+          const tiles = {
+            home: { bg: colors.green, soft: dark ? '#123524' : colors.greenSoft, mark: <HouseFace /> },
+            balance: { bg: colors.blue, soft: dark ? '#1A2744' : colors.blueSoft, mark: <CoinFace /> },
+            fiados: { bg: colors.brown, soft: dark ? '#2C2418' : colors.amberSoft, mark: <DebtFace /> },
+            account: { bg: colors.purple, soft: dark ? '#2A1840' : colors.purpleSoft, mark: <MeFace /> },
+          }
+          const tile = tiles[tab.id]
+          const color = on ? toneColor(tile.bg, dark) : dark ? '#FFFFFF' : contrast ? '#111111' : '#1B1B1B'
           return (
             <Pressable
               key={tab.id}
@@ -841,13 +1030,13 @@ export function Dock() {
               onPress={() => open(tab.id)}
               style={({ pressed }) => [
                 styles.dockItem,
-                { minHeight: Math.round(58 * Math.min(scale, 1.2)) },
-                on && { backgroundColor: dark ? '#123524' : colors.greenSoft },
+                { minHeight: Math.round(72 * Math.min(scale, 1.15)) },
+                on && { backgroundColor: tile.soft },
                 pressed && { opacity: 0.82 },
               ]}
             >
-              {mark}
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.dockLabel, { color }]}>{tab.label}</Text>
+              <IconTile bg={tile.bg}>{tile.mark}</IconTile>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.dockLabel, { color, fontSize: 13 }]}>{tab.label}</Text>
             </Pressable>
           )
         })}
@@ -1145,8 +1334,8 @@ function Key({ label, onPress, height, grow = 1, fill = false, danger = false, m
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(glow, { toValue: 0.82, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(glow, { toValue: 1, duration: 520, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(glow, { toValue: 0.82, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: nativeMotion }),
+        Animated.timing(glow, { toValue: 1, duration: 520, easing: Easing.inOut(Easing.ease), useNativeDriver: nativeMotion }),
       ]),
     )
     loop.start()
@@ -1237,6 +1426,65 @@ export function Otp({ value, secret = false, onPress, onChangeText }) {
           </Pressable>
         )
       })}
+    </View>
+  )
+}
+
+export function FrontPlane({ cents, title, detail, confirmLabel, variant = 'green', ink = colors.green, onConfirm, onBack }) {
+  const { dark } = useLook()
+  useEffect(() => {
+    speakAloud(`Mira el total de frente. ${spokenMoney(cents)}. ${detail}. Toca ${confirmLabel} si es correcto, o Volver si no.`)
+    return () => {
+      stopAloud()
+    }
+  }, [cents, detail, confirmLabel])
+  return (
+    <View
+      accessibilityViewIsModal
+      style={{
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        zIndex: 40,
+        elevation: 40,
+        backgroundColor: 'rgba(0, 0, 0, 0.55)',
+        justifyContent: 'flex-end',
+        padding: 16,
+      }}
+    >
+      <View
+        style={{
+          backgroundColor: dark ? '#161616' : colors.white,
+          borderRadius: 28,
+          borderWidth: 1,
+          borderColor: dark ? '#2A2A2A' : colors.line,
+          padding: 22,
+        }}
+      >
+        <Text style={{ textAlign: 'center', color: colors.muted, fontSize: 15, fontWeight: '700', marginBottom: 6 }}>
+          Revisa antes de guardar
+        </Text>
+        <Text style={{ textAlign: 'center', color: colors.text, fontSize: 24, fontWeight: '800', marginBottom: 8 }}>
+          {title}
+        </Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
+          style={{ textAlign: 'center', color: ink, fontSize: 44, fontWeight: '800', marginBottom: 8 }}
+        >
+          {formatMoney(cents)}
+        </Text>
+        <Text style={{ textAlign: 'center', color: colors.text, fontSize: 18, lineHeight: 26, marginBottom: 18 }}>
+          {detail}
+        </Text>
+        <View style={{ gap: 10 }}>
+          <Button label={confirmLabel} variant={variant} onPress={onConfirm} />
+          <Button label="Volver" variant="outline" onPress={onBack} />
+        </View>
+      </View>
     </View>
   )
 }
@@ -1444,6 +1692,11 @@ export function MethodOption({ method, selected, onPress, leading }) {
   const styles = useUiStyles()
   const { narrow } = usePhone()
   const { dark } = useLook()
+  const picture = leading || (method.label === 'Efectivo' ? (
+    <IconTile bg={colors.blue} size={36}><CoinFace /></IconTile>
+  ) : method.label === 'Fiado' ? (
+    <IconTile bg={colors.brown} size={36}><DebtFace /></IconTile>
+  ) : null)
   return (
     <Pressable
       accessibilityRole="button"
@@ -1460,12 +1713,12 @@ export function MethodOption({ method, selected, onPress, leading }) {
       ]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-        {leading}
+        {picture}
         <Text
           numberOfLines={2}
           style={[
             styles.methodText,
-            { color: selected ? colors.white : method.color, textAlign: leading ? 'left' : 'center', flex: 1 },
+            { color: selected ? colors.white : method.color, textAlign: picture ? 'left' : 'center', flex: 1 },
           ]}
         >
           {method.label}

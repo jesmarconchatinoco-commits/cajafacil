@@ -449,7 +449,6 @@ export function Settings() {
         <Text style={styles.toggleTitle}></Text>
         <AvatarPicker
           value={avatar}
-          limitToCurrentGroup
           onChange={(next) => changeAppearance(next, usePhoto)}
         />
         <View style={styles.toggleCard}>

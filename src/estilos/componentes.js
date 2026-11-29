@@ -52,7 +52,7 @@ function createUiStyles(p) {
     justifyContent: 'center',
     gap: 2,
   },
-  navLabel: { fontSize: 11, fontWeight: '800', color: p.text, textAlign: 'center' },
+  navLabel: { fontSize: 13, fontWeight: '800', color: p.text, textAlign: 'center' },
   dock: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -73,7 +73,7 @@ function createUiStyles(p) {
     borderRadius: 14,
     paddingVertical: 4,
   },
-  dockLabel: { fontSize: 11, fontWeight: '800', textAlign: 'center' },
+  dockLabel: { fontSize: 13, fontWeight: '800', textAlign: 'center' },
   voiceBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -125,7 +125,7 @@ function createUiStyles(p) {
     paddingVertical: 12,
   },
   buttonText: { fontSize: 16, fontWeight: '800' },
-  pressed: { opacity: 0.82 },
+  pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
   label: { fontSize: 14, fontWeight: '700', color: p.text, marginBottom: 8 },
   input: {
     backgroundColor: p.card,

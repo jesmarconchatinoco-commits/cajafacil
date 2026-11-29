@@ -83,14 +83,14 @@ export const helpText = {
   code: 'El código tiene 6 números. En esta prueba puedes usar 123456.',
   pin: 'La clave tiene 6 números. La vas a escribir cada vez que entres.',
   avatar:
-    'Elige una mujer o un hombre. El que tocas se mueve. Si apagas la imagen, se muestra la inicial de tu nombre.',
+    'Hay seis mujeres y seis hombres. Desliza para verlos todos. El que tocas saluda: se mueve, parpadea y levanta la mano. Si apagas la imagen, se muestra la inicial de tu nombre.',
   login:
     'Iniciar sesión pide tu celular y tu clave. La cuenta de demostración es Flor: 999 888 777, clave 123456.',
   home:
-    'Arriba está la caja de hoy. Ver todas las ventas abre el historial. Nueva venta anota un cobro con la calculadora. Abajo, los iconos llevan a Inicio, Balance, Fiados y Cuenta.',
+    'Arriba está la caja de hoy. Ver todas las ventas abre el historial. Nueva venta anota un cobro con la calculadora. Abajo, cada módulo tiene un dibujo de color: la casa verde es Inicio, la moneda azul es Balance, la libreta marrón es Fiados y la persona morada es Cuenta.',
   sale: 'Es el paso 1. El monto está arriba. Justo debajo están S/5, S/10, S/20 y el total de la venta. Más abajo está la calculadora. Escribe el monto, usa el punto y el signo más. El igual deja el total. La flecha roja borra. Toca Hablar y di los montos: se suman. Si dices borrar o restar, se quita el último monto. Después toca Siguiente.',
   salePay:
-    'Es el paso 2. Elige efectivo, Yape, Plin o fiado. Yape y Plin aparecen solo si los activaste en tu cuenta. Si es fiado, escribe el nombre o toca Decir el nombre y habla. El número de operación se escribe o se dice con Decir. Al final toca Guardar venta.',
+    'Es el paso 2. Elige efectivo, Yape, Plin o fiado. Yape y Plin aparecen solo si los activaste en tu cuenta. Si es fiado, escribe el nombre o toca Decir el nombre y habla. El número de operación se escribe o se dice con Decir. Al final toca Guardar venta. El total se pone delante, grande y quieto. La pantalla de atrás se queda. No se guarda hasta Confirmar. Volver no guarda nada.',
   saleSaved:
     'La venta ya quedó guardada. Puedes tocar Nueva venta o Ir al inicio.',
   sales:
@@ -108,9 +108,9 @@ export const helpText = {
   plin:
     'Activa Plin si quieres cobrar con Plin. El celular tiene 9 números y empieza con 9. Si subes el QR, tiene que ser una foto JPG o PNG del código. Otra imagen no se guarda. Es opcional. Al final toca Guardar.',
   fiados:
-    'Anota a quién le fiaste y cuánto. En el nombre, toca Decir el nombre y habla. El nombre queda en la caja. Debajo del monto están S/5, S/10, S/20 y el total. La calculadora está más abajo. Hablar está al lado de Anotar fiado. Si dices varios montos, se suman. Si dices borrar o restar, se quita el último monto. Cuando te paguen, abre a la persona y toca Cobrar.',
+    'Anota a quién le fiaste y cuánto. En el nombre, toca Decir el nombre y habla. El nombre queda en la caja. Debajo del monto están S/5, S/10, S/20 y el total. La calculadora está más abajo. Hablar y Anotar fiado quedan fijos abajo, al alcance del dedo. Al tocar Anotar fiado, el monto queda delante, grande y quieto. Confirmar lo guarda. Volver no lo guarda. Si dices varios montos, se suman. Si dices borrar o restar, se quita el último monto. Cuando te paguen, abre a la persona y toca Cobrar.',
   person:
-    'Arriba ves cuánto te debe. Anotar fiado suma deuda. Cobrar registra el pago y entra a la caja. Debajo del monto están S/5, S/10, S/20 y el total. En el cobro, Hablar está al lado de Siguiente. Si dices varios montos, se suman. Si dices borrar o restar, se quita el último monto.',
+    'Arriba ves cuánto te debe. Anotar fiado suma deuda. Cobrar registra el pago y entra a la caja. Debajo del monto están S/5, S/10, S/20 y el total. En el cobro, Hablar y Siguiente quedan fijos abajo, al alcance del dedo. Al tocar Guardar cobro, el monto queda delante, grande y quieto. Confirmar lo guarda. Volver no lo guarda. Si dices varios montos, se suman. Si dices borrar o restar, se quita el último monto.',
   a11yGuide:
     'Esta pantalla explica para qué sirve la accesibilidad. No cambia tus ventas ni tus fiados. Solo cambia cómo lees, cómo escuchas y cómo tocas. Toca una tarjeta para ver el ejemplo. Si una tarjeta está abierta, Escuchar habla de esa tarjeta. Al final, Ajustar mi pantalla abre los controles.',
   a11y:
@@ -127,15 +127,15 @@ export const voiceText = {
   pin:
     'Aquí eliges tu clave de seis números. Esa clave la escribes cada vez que entras a tu caja.',
   avatar:
-    'Aquí eliges cómo quieres verte. Hay mujeres y hombres distintos. El que tocas se mueve. Si apagas la foto, se muestra la primera letra de tu nombre.',
+    'Aquí eliges cómo quieres verte. Hay seis mujeres y seis hombres. Desliza la pantalla para verlos todos. El que tocas saluda: se mueve, parpadea y levanta la mano. Si apagas la foto, se muestra la primera letra de tu nombre.',
   login:
     'Este módulo es Iniciar sesión. Escribe tu celular y tu clave. La cuenta de prueba es Flor. Su celular es nueve, nueve, nueve, ocho, ocho, ocho, siete, siete, siete. Su clave es uno, dos, tres, cuatro, cinco, seis.',
   home:
-    'Este es el inicio de tu bodega. Arriba ves la caja de hoy. Ver todas las ventas abre el historial. Nueva venta anota un cobro con la calculadora. Abajo hay iconos: Inicio, Balance, Fiados y Cuenta.',
+    'Este es el inicio de tu bodega. Arriba ves la caja de hoy. Ver todas las ventas abre el historial. Nueva venta anota un cobro con la calculadora. Abajo, la casa verde es Inicio, la moneda azul es Balance, la libreta marrón es Fiados y la persona morada es Cuenta.',
   sale:
     'Este módulo anota una venta. Es el paso uno. El monto está arriba. Justo debajo están cinco, diez y veinte soles, y el total de la venta. Más abajo está la calculadora. Escribes el monto, el punto si hay centavos, y tocas el signo más para sumar otro. El botón igual deja el total. La flecha roja borra el último número o el último monto sumado. Si tocas Hablar y dices varios montos, se suman. Por ejemplo, cinco soles más diez soles. Si dices borrar o restar, se quita el último monto. Después toca Siguiente.',
   salePay:
-    'Este es el paso dos de la venta. El total está arriba. Elige si pagaron en efectivo, con Yape, con Plin o se lo llevaron fiado. Yape y Plin aparecen solo si los activaste en tu cuenta. Si es fiado, escribe el nombre o toca Decir el nombre y habla. El nombre queda en la caja. El número de operación se escribe o se dice con el botón Decir. Al final toca Guardar venta.',
+    'Este es el paso dos de la venta. El total está arriba. Elige si pagaron en efectivo, con Yape, con Plin o se lo llevaron fiado. Yape y Plin aparecen solo si los activaste en tu cuenta. Si es fiado, escribe el nombre o toca Decir el nombre y habla. El nombre queda en la caja. El número de operación se escribe o se dice con el botón Decir. Al final toca Guardar venta. El total se pone delante, grande y quieto. La pantalla de atrás se queda. No se guarda hasta que tocas Confirmar. Volver no guarda nada.',
   saleSaved:
     'La venta ya quedó guardada. Puedes tocar Nueva venta para anotar otra, o Ir al inicio.',
   sales:
@@ -153,9 +153,9 @@ export const voiceText = {
   plin:
     'Esta pantalla es Plin. Actívalo si quieres cobrar con Plin. Escribe el celular de nueve números, que empieza con nueve. Si subes el QR, solo se acepta una foto JPG o PNG que sea el código. Una foto cualquiera u otro archivo no se guarda. Es opcional. Al final toca Guardar. La app te pide confirmar antes de registrarlo.',
   fiados:
-    'Este módulo es de fiados. Anota a quién le fiaste. En el nombre, toca Decir el nombre y habla. El nombre queda escrito en la caja. Debajo del monto están cinco, diez y veinte soles, y el total. Más abajo está la calculadora, igual que en la venta. Hablar está al lado de Anotar fiado. Si dices el monto, por ejemplo cinco soles, se anota. Si dices otro monto, se suma. Si dices borrar o restar, se quita el último monto. Cuando te paguen, abre a la persona y toca Cobrar.',
+    'Este módulo es de fiados. Anota a quién le fiaste. En el nombre, toca Decir el nombre y habla. El nombre queda escrito en la caja. Debajo del monto están cinco, diez y veinte soles, y el total. Más abajo está la calculadora, igual que en la venta. Hablar está al lado de Anotar fiado. Al tocar Anotar fiado, el monto queda delante, grande y quieto. Confirmar lo guarda. Volver no lo guarda. Si dices el monto, por ejemplo cinco soles, se anota. Si dices otro monto, se suma. Si dices borrar o restar, se quita el último monto. Cuando te paguen, abre a la persona y toca Cobrar.',
   person:
-    'Esta pantalla es de una persona. Arriba ves cuánto te debe. Anotar fiado suma deuda. Cobrar registra el pago y el dinero entra a la caja. Debajo del monto están cinco, diez y veinte soles, y el total. En el cobro, Hablar está al lado de Siguiente. Si tocas Hablar y dices varios montos, se suman. Si dices borrar o restar, se quita el último monto.',
+    'Esta pantalla es de una persona. Arriba ves cuánto te debe. Anotar fiado suma deuda. Cobrar registra el pago y el dinero entra a la caja. Debajo del monto están cinco, diez y veinte soles, y el total. En el cobro, Hablar y Siguiente quedan fijos abajo, al alcance del dedo. Al tocar Guardar cobro, el monto queda delante, grande y quieto. Confirmar lo guarda. Volver no lo guarda. Si tocas Hablar y dices varios montos, se suman. Si dices borrar o restar, se quita el último monto.',
   a11yGuide:
     'Esta pantalla te explica la accesibilidad de CajaFácil. Sirve para que leas, escuches y toques con calma. No cambia tus ventas ni tus fiados. Toca una tarjeta y verás un ejemplo. Letras más grandes, contraste, fondo negro, más espacio y una voz más lenta. El botón verde Escuchar está en cada pantalla. Ayuda y Accesibilidad están en las tres rayas de tu perfil. Lo que ajustes aquí se ve en todos los módulos. Si sales de una venta con montos, la app te pregunta antes. Al final, Ajustar mi pantalla abre los controles.',
   a11y:

@@ -57,6 +57,7 @@ import {
   Logo,
   MicMark,
   MethodOption,
+  FrontPlane,
   ModalCard,
   MoneyBig,
   Note,
@@ -80,9 +81,10 @@ function centsToTyped(cents) {
   return `${whole}.${String(frac).padStart(2, '0')}`
 }
 
-function SaleKeypad({ typed, lines, onTyped, onLines, maxCents, borderColor, totalLabel = 'Total', action = null, beforeAction = null }) {
+function SaleKeypad({ typed, lines, onTyped, onLines, maxCents, borderColor, totalLabel = 'Total', action = null, beforeAction = null, header = null, pinned = false }) {
   const styles = useScreenStyles()
   const { dark } = useLook()
+  const { pad, short } = usePhone()
   const [hearing, setHearing] = useState(false)
   const [hearNote, setHearNote] = useState('')
   const hearingRef = useRef(false)
@@ -254,7 +256,7 @@ function SaleKeypad({ typed, lines, onTyped, onLines, maxCents, borderColor, tot
     })
   }
 
-  return (
+  const form = (
     <>
       <AmountBox
         cents={over ? entry : shown}
@@ -330,38 +332,66 @@ function SaleKeypad({ typed, lines, onTyped, onLines, maxCents, borderColor, tot
         />
       </View>
       {beforeAction}
-      {action ? (
-        <View style={{ marginTop: 12, gap: 8 }}>
-          {hearNote && !hearing ? <Text style={styles.hearNote}>{hearNote}</Text> : null}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={hearing ? 'Dejar de escuchar' : 'Hablar el monto'}
-              onPress={toggleHear}
-              style={({ pressed }) => [
-                styles.hearBtn,
-                {
-                  backgroundColor: 'transparent',
-                  borderWidth: 2,
-                  borderColor: toneColor(hearing ? colors.red : colors.green, dark),
-                  marginBottom: 0,
-                  width: 112,
-                  minHeight: 58,
-                  paddingHorizontal: 8,
-                  gap: 4,
-                },
-                pressed && { opacity: 0.86 },
-              ]}
-            >
-              <MicMark size={18} color={toneColor(hearing ? colors.red : colors.green, dark)} />
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.hearText, { color: toneColor(hearing ? colors.red : colors.green, dark), fontSize: 14 }]}>
-                {hearing ? 'Alto' : 'Hablar'}
-              </Text>
-            </Pressable>
-            <View style={{ flex: 1 }}>{action}</View>
-          </View>
-        </View>
-      ) : null}
+    </>
+  )
+  const actionBar = action ? (
+    <View style={[pinned ? styles.footer : { marginTop: 12 }, pinned && { paddingHorizontal: pad }, { gap: 8 }]}>
+      {hearNote && !hearing ? <Text style={styles.hearNote}>{hearNote}</Text> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={hearing ? 'Dejar de escuchar' : 'Hablar el monto'}
+          onPress={toggleHear}
+          style={({ pressed }) => [
+            styles.hearBtn,
+            {
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderColor: toneColor(hearing ? colors.red : colors.green, dark),
+              marginBottom: 0,
+              width: 112,
+              minHeight: 58,
+              paddingHorizontal: 8,
+              gap: 4,
+            },
+            pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
+          ]}
+        >
+          <MicMark size={18} color={toneColor(hearing ? colors.red : colors.green, dark)} />
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.hearText, { color: toneColor(hearing ? colors.red : colors.green, dark), fontSize: 14 }]}>
+            {hearing ? 'Alto' : 'Hablar'}
+          </Text>
+        </Pressable>
+        <View style={{ flex: 1 }}>{action}</View>
+      </View>
+    </View>
+  ) : null
+  if (pinned) {
+    return (
+      <View style={{ flex: 1, minHeight: 0 }}>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: short ? 'flex-start' : 'center',
+            paddingHorizontal: pad,
+            paddingTop: 4,
+            paddingBottom: 12,
+          }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {header}
+          {form}
+        </ScrollView>
+        {actionBar}
+      </View>
+    )
+  }
+  return (
+    <>
+      {form}
+      {actionBar}
     </>
   )
 }
@@ -454,12 +484,12 @@ export function FiadoName() {
 export function FiadoAmount() {
   const styles = useScreenStyles()
   const { state, route, draft, setDraft, pop, patch } = useApp()
-  const { pad, short } = usePhone()
   const fixedName = route.params?.name
   const name = fixedName || draft.fiadoName
   const [typed, setTyped] = useState('')
   const [lines, setLines] = useState([])
   const cents = calcTotal(lines, typed)
+  const [front, setFront] = useState(false)
 
   function save() {
     const result = addFiado(state, { name, cents })
@@ -473,31 +503,35 @@ export function FiadoAmount() {
   return (
     <View style={styles.screen}>
       <TopBar onBack={() => pop()} helpTopic="fiados" />
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: short ? 'flex-start' : 'center',
-          paddingHorizontal: pad,
-          paddingTop: 4,
-          paddingBottom: 16,
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <Step>Paso 2 de 2</Step>
-        <Title>¿Cuánto se fía?</Title>
-        <Text style={styles.personName}>{name}</Text>
-        <SaleKeypad
-          typed={typed}
-          lines={lines}
-          onTyped={setTyped}
-          onLines={setLines}
-          borderColor={colors.brown}
-          totalLabel="Total del fiado"
-          action={<Button label="Anotar fiado" variant="brown" disabled={cents <= 0} onPress={save} />}
+      <SaleKeypad
+        pinned
+        typed={typed}
+        lines={lines}
+        onTyped={setTyped}
+        onLines={setLines}
+        borderColor={colors.brown}
+        totalLabel="Total del fiado"
+        header={
+          <>
+            <Step>Paso 2 de 2</Step>
+            <Title>¿Cuánto se fía?</Title>
+            <Text style={styles.personName}>{name}</Text>
+          </>
+        }
+        action={<Button label="Anotar fiado" variant="brown" disabled={cents <= 0} onPress={() => setFront(true)} />}
+      />
+      {front ? (
+        <FrontPlane
+          cents={cents}
+          title="¿Este es el fiado?"
+          detail={`Se lo fías a ${name}`}
+          confirmLabel="Confirmar fiado"
+          variant="brown"
+          ink={colors.brown}
+          onBack={() => setFront(false)}
+          onConfirm={save}
         />
-      </ScrollView>
+      ) : null}
     </View>
   )
 }
@@ -573,7 +607,6 @@ export function Person() {
 export function CobroAmount() {
   const styles = useScreenStyles()
   const { state, route, draft, setDraft, pop, push } = useApp()
-  const { pad, short } = usePhone()
   const person = getPerson(state, route.params?.personId)
   const debt = Math.max(0, person?.debt || 0)
   const [typed, setTyped] = useState('')
@@ -600,39 +633,46 @@ export function CobroAmount() {
   return (
     <View style={styles.screen}>
       <TopBar onBack={() => pop()} helpTopic="person" />
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: short ? 'flex-start' : 'center',
-          paddingHorizontal: pad,
-          paddingTop: 4,
-          paddingBottom: 16,
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <Step>Paso 1 de 2</Step>
-        <Title>¿Cuánto paga {person.name}?</Title>
-        <SaleKeypad
-          typed={typed}
-          lines={lines}
-          onTyped={setTyped}
-          onLines={setLines}
-          maxCents={debt}
-          borderColor={colors.green}
-          totalLabel="Total del cobro"
-          beforeAction={
-            <View style={styles.limitRow}>
-              <Text style={[styles.personMeta, { flex: 1 }]}>Te debe {formatMoney(debt)}</Text>
-              <Pressable onPress={() => { setLines(debt > 0 ? [debt] : []); setTyped(''); setDraft((current) => ({ ...current, cobroCents: debt })) }}>
-                <Text style={styles.link}>Cobrar todo</Text>
-              </Pressable>
-            </View>
-          }
-          action={<Button label="Siguiente" disabled={cents <= 0 || over || cents > debt} onPress={goNext} />}
-        />
-      </ScrollView>
+      <SaleKeypad
+        pinned
+        typed={typed}
+        lines={lines}
+        onTyped={setTyped}
+        onLines={setLines}
+        maxCents={debt}
+        borderColor={colors.green}
+        totalLabel="Total del cobro"
+        header={
+          <>
+            <Step>Paso 1 de 2</Step>
+            <Title>¿Cuánto paga {person.name}?</Title>
+          </>
+        }
+        beforeAction={
+          <View style={[styles.limitRow, { marginTop: 4 }]}>
+            <Text style={[styles.personMeta, { flex: 1 }]}>Te debe {formatMoney(debt)}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Cobrar toda la deuda"
+              onPress={() => { setLines(debt > 0 ? [debt] : []); setTyped(''); setDraft((current) => ({ ...current, cobroCents: debt })) }}
+              style={({ pressed }) => [
+                {
+                  minHeight: 48,
+                  paddingHorizontal: 14,
+                  borderRadius: 999,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: colors.greenSoft,
+                },
+                pressed && { opacity: 0.82 },
+              ]}
+            >
+              <Text style={styles.link}>Cobrar todo</Text>
+            </Pressable>
+          </View>
+        }
+        action={<Button label="Siguiente" disabled={cents <= 0 || over || cents > debt} onPress={goNext} />}
+      />
     </View>
   )
 }
@@ -644,6 +684,8 @@ export function CobroPay() {
   const person = getPerson(state, route.params?.personId)
   const cents = draft.cobroCents
   const remain = Math.max(0, (person?.debt || 0) - cents)
+  const [front, setFront] = useState(false)
+  const cobroVariant = draft.cobroMethod === 'yape' ? 'purple' : draft.cobroMethod === 'plin' ? 'teal' : 'blue'
 
   function save() {
     const result = cobrar(state, {
@@ -666,14 +708,15 @@ export function CobroPay() {
   }
 
   return (
+    <View style={{ flex: 1 }}>
     <Frame
       onBack={() => pop()}
       helpTopic="person"
       footer={
         <Button
           label="Guardar cobro"
-          variant={draft.cobroMethod === 'yape' ? 'purple' : draft.cobroMethod === 'plin' ? 'teal' : 'blue'}
-          onPress={save}
+          variant={cobroVariant}
+          onPress={() => setFront(true)}
         />
       }
     >
@@ -702,5 +745,18 @@ export function CobroPay() {
         <Text style={styles.debtMoney}>{formatMoney(remain)}</Text>
       </View>
     </Frame>
+    {front ? (
+      <FrontPlane
+        cents={cents}
+        title="¿Este es el cobro?"
+        detail={`${person.name} paga con ${methods[draft.cobroMethod].label}. Quedará debiendo ${formatMoney(remain)}.`}
+        confirmLabel="Confirmar cobro"
+        variant={cobroVariant}
+        ink={methods[draft.cobroMethod].color}
+        onBack={() => setFront(false)}
+        onConfirm={save}
+      />
+    ) : null}
+    </View>
   )
 }
